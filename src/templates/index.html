@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - My MCP App{% endblock %}
+
+{% block content %}
+<div class="card shadow-lg" style="width: 100%; max-width: 400px; border-radius: 15px;">
+  <div class="card-body text-center p-5">
+    <h3 class="card-title mb-4 fw-bold text-primary">Welcome Back</h3>
+    <p class="card-text text-muted mb-4">Please sign in to continue</p>
+    
+    <a href="/login" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center gap-2 py-2" style="border-radius: 50px;">
+      <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google Logo" style="width: 20px; height: 20px;">
+      Login with Google
+    </a>
+  </div>
+</div>
+{% endblock %}
