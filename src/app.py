@@ -166,6 +166,31 @@ def admin_apps():
     apps = Application.query.all()
     return render_template('admin_apps.html', apps=apps, current_user=current_user)
 
+@app.route('/admin/apps/new')
+def admin_new_app():
+    user_session = session.get('user')
+    if not user_session:
+        return redirect('/')
+    
+    current_user = User.query.get(user_session['sub'])
+    if not current_user or current_user.permission != 'administrator':
+        return redirect('/hello')
+        
+    return render_template('app_form.html', app=None, current_user=current_user)
+
+@app.route('/admin/apps/edit/<int:app_id>')
+def admin_edit_app(app_id):
+    user_session = session.get('user')
+    if not user_session:
+        return redirect('/')
+    
+    current_user = User.query.get(user_session['sub'])
+    if not current_user or current_user.permission != 'administrator':
+        return redirect('/hello')
+    
+    app = Application.query.get(app_id)
+    return render_template('app_form.html', app=app, current_user=current_user)
+
 @app.route('/admin/apps/save', methods=['POST'])
 def admin_save_app():
     user_session = session.get('user')
