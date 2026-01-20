@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    container_name: my-mcp-app-dev
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./src:/app/src
+      - ./instance:/app/instance
+    env_file:
+      - .env
+    environment:
+      - FLASK_APP=src/app.py
+      - FLASK_DEBUG=1
+    command: python -m flask run --host=0.0.0.0 --port=5001

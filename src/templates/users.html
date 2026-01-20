@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}All Users - My MCP App{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold text-primary ms-3" href="/hello">My MCP App</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link fw-bold" href="/hello">My Profile</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active fw-bold" href="/users">All Users</a>
+        </li>
+      </ul>
+      <div class="d-flex me-3">
+        <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-5 px-4">
+  <div class="row justify-content-center">
+    <div class="col-md-12">
+      <div class="card shadow border-0" style="border-radius: 15px;">
+        <div class="card-header bg-primary text-white text-center py-3" style="border-top-left-radius: 15px; border-top-right-radius: 15px;">
+          <h4 class="mb-0">User Management</h4>
+        </div>
+        <div class="card-body p-4">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col" style="width: 60px;">Pic</th>
+                  <th scope="col">Name / Email</th>
+                  <th scope="col" style="width: 150px;">Permission</th>
+                  <th scope="col" style="width: 120px;">Access</th>
+                  <th scope="col">First Name</th>
+                  <th scope="col">Last Name</th>
+                  <th scope="col">Phone</th>
+                  <th scope="col" style="width: 150px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for u in users %}
+                <tr>
+                  <!-- Hidden Forms -->
+                  <form id="update-form-{{ u.id }}" action="/admin/update_user" method="POST">
+                    <input type="hidden" name="user_id" value="{{ u.id }}">
+                  </form>
+                  <form id="delete-form-{{ u.id }}" action="/admin/delete_user" method="POST">
+                    <input type="hidden" name="user_id" value="{{ u.id }}">
+                  </form>
+
+                  <!-- Picture -->
+                  <td>
+                    {% if u.picture %}
+                    <img src="{{ u.picture }}" alt="Pic" class="rounded-circle" style="width: 40px; height: 40px;">
+                    {% else %}
+                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                      {{ u.name[0] if u.name else '?' }}
+                    </div>
+                    {% endif %}
+                  </td>
+
+                  <!-- Name & Email (Read-Only) -->
+                  <td>
+                    <div class="fw-bold">{{ u.name }}</div>
+                    <div class="text-muted small">{{ u.email }}</div>
+                  </td>
+
+                  <!-- Permission -->
+                  <td>
+                    {% if u.id == current_user.id %}
+                      <span class="badge bg-danger text-uppercase">Administrator</span>
+                    {% else %}
+                      <select name="permission" form="update-form-{{ u.id }}" class="form-select form-select-sm {{ 'text-danger fw-bold' if u.permission == 'administrator' else 'text-primary' }}">
+                        <option value="user" {% if u.permission == 'user' %}selected{% endif %}>User</option>
+                        <option value="administrator" {% if u.permission == 'administrator' %}selected{% endif %}>Administrator</option>
+                      </select>
+                    {% endif %}
+                  </td>
+
+                  <!-- Access Management -->
+                  <td>
+                    <a href="/admin/user/{{ u.id }}/entitlements" class="btn btn-sm btn-outline-primary w-100">Manage Apps</a>
+                  </td>
+
+                  <!-- Editable Fields -->
+                  <td>
+                    <input type="text" name="first_name" form="update-form-{{ u.id }}" class="form-control form-control-sm" value="{{ u.first_name or '' }}">
+                  </td>
+                  <td>
+                    <input type="text" name="last_name" form="update-form-{{ u.id }}" class="form-control form-control-sm" value="{{ u.last_name or '' }}">
+                  </td>
+                  <td>
+                    <input type="text" name="phone" form="update-form-{{ u.id }}" class="form-control form-control-sm" value="{{ u.phone or '' }}">
+                  </td>
+
+                  <!-- Actions -->
+                  <td>
+                    <div class="d-flex gap-2">
+                      <button type="submit" form="update-form-{{ u.id }}" class="btn btn-sm btn-success" title="Save Changes">Save</button>
+                      {% if u.id != current_user.id %}
+                      <button type="submit" form="delete-form-{{ u.id }}" class="btn btn-sm btn-outline-danger" title="Delete User" onclick="return confirm('Are you sure you want to delete this user?');">Del</button>
+                      {% else %}
+                      <button disabled class="btn btn-sm btn-secondary">Del</button>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

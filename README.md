@@ -1,14 +1,27 @@
 # Flask Google OAuth Application
 
-A modern Python web application featuring secure Google OAuth authentication, a responsive Bootstrap 5 UI, and a dedicated user dashboard.
+A modern Python web application featuring secure Google OAuth authentication, a responsive Bootstrap 5 UI, role-based access control, and an administrative user management system.
 
 ## Features
 
 - **Secure Authentication:** Integrated Google OAuth 2.0 login using `Authlib`.
-- **Modern UI:** Responsive, "Single Page Application"-like design powered by **Bootstrap 5**.
-- **User Dashboard:** Displays detailed user profile information (Name, Email, Picture, etc.) in a styled table.
-- **Session Management:** Secure Flask session handling with Login/Logout functionality.
-- **Optimized Routing:** dedicated Homepage, Login, Auth Callback, and Protected Hello routes.
+- **Role-Based Access Control (RBAC):** Distinction between `user` and `administrator` roles.
+- **User Dashboard:** Protected profile view where users can update their personal details (First Name, Last Name, Phone).
+- **Admin Management:** Dedicated "All Users" interface for administrators to:
+  - View all registered users.
+  - Edit any user's details and permission levels.
+  - Delete user accounts (with self-deletion protection).
+- **Modern UI:** Responsive design powered by **Bootstrap 5**.
+- **Automated Quality:** Comprehensive regression test suite using `pytest`.
+
+## Technical Stack
+
+- **Backend:** Python 3.9+ with **Flask 3.1**
+- **Authentication:** **Authlib** (Google OAuth 2.0 / OpenID Connect)
+- **Database:** **SQLite** with **Flask-SQLAlchemy** ORM
+- **Frontend:** **Jinja2** templates, **Bootstrap 5.3** (CSS/JS), and **Material Design** principles
+- **Testing:** **Pytest** for regression and unit testing
+- **DevOps:** **Docker**, **Docker Compose**, and **Python venv**
 
 ## Project Structure
 
@@ -20,10 +33,15 @@ A modern Python web application featuring secure Google OAuth authentication, a 
 ├── src/
 │   ├── app.py           # Main application logic and routes
 │   ├── templates/       # Jinja2 HTML templates
-│   │   ├── base.html    # Base layout with Bootstrap CDN
-│   │   ├── index.html   # Homepage with Login Card
-│   │   └── hello.html   # User Dashboard with Profile Table
-│   └── static/          # Static assets (CSS/JS/Images)
+│   │   ├── base.html    # Base layout
+│   │   ├── index.html   # Login page
+│   │   ├── hello.html   # User Dashboard
+│   │   └── users.html   # Admin User Management
+│   └── static/          # Static assets
+├── tests/               # Regression test suite
+│   ├── conftest.py      # Test configuration and fixtures
+│   └── test_app.py      # Automated test cases
+├── instance/            # SQLite database storage
 └── venv/                # Python Virtual Environment
 ```
 
@@ -53,44 +71,49 @@ A modern Python web application featuring secure Google OAuth authentication, a 
    ```
 
 5. **Configure Environment Variables:**
-   Create a `.env` file in the root directory (or edit the existing one) and add your credentials:
+   Create a `.env` file in the root directory and add your credentials:
    ```env
    FLASK_SECRET_KEY=your_generated_random_secret_key
    GOOGLE_CLIENT_ID=your_google_client_id
    GOOGLE_CLIENT_SECRET=your_google_client_secret
    ```
 
-   > **How to get Google Credentials:**
-   > 1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
-   > 2. Create a new project.
-   > 3. Navigate to **APIs & Services > Credentials**.
-   > 4. Create **OAuth Client ID** (Application Type: **Web application**).
-   > 5. Add the following **Authorized Redirect URIs**:
-   >    - `http://127.0.0.1:5001/auth`
-   >    - `http://localhost:5001/auth`
-
 ## Running the Application
 
 1. **Start the Flask Server:**
-   We use port **5001** to prevent conflicts with system services (like AirPlay on macOS).
    ```bash
-   python src/app.py
+   python3 src/app.py
    ```
 
 2. **Access the App:**
-   Open your browser and visit:
-   - [http://127.0.0.1:5001](http://127.0.0.1:5001)
+   Visit [http://127.0.0.1:5001](http://127.0.0.1:5001).
 
-3. **Usage:**
-   - Click **"Login with Google"** on the homepage.
-   - Grant permission to the app.
-   - You will be redirected to the **User Dashboard** showing your profile details.
-   - Click **"Logout"** to end the session and return to the homepage.
+## Testing
+
+The project includes a regression test suite to ensure stability.
+
+1. **Run All Tests:**
+   ```bash
+   venv/bin/python -m pytest -v
+   ```
+   *Note: Tests run against the local database but use a safe teardown strategy that only removes test-generated records.*
+
+## Containerization
+
+### Docker
+```bash
+docker build -t flask-google-oauth .
+docker run -d -p 5001:5001 --env-file .env --name my-mcp-app flask-google-oauth
+```
+
+### Docker Compose (Recommended)
+```bash
+docker-compose up -d
+```
+The application is accessible at [http://127.0.0.1:5001](http://127.0.0.1:5001).
 
 ## Troubleshooting
 
-- **Error 400: redirect_uri_mismatch:**
-  Ensure you have added *both* `http://127.0.0.1:5001/auth` and `http://localhost:5001/auth` to your Google Cloud Console credentials.
-
-- **Port already in use:**
-  If port 5001 is taken, edit the `src/app.py` file to change the port number in the `app.run(port=5001)` line.
+- **Admin Access:** To grant administrator rights to a user manually, you can run an SQL update on the `instance/users.db` file:
+  `UPDATE user SET permission = 'administrator' WHERE email = 'your-email@gmail.com';`
+- **Port Conflicts:** The app uses port 5001 by default to avoid macOS AirPlay conflicts.
