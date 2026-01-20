@@ -146,3 +146,28 @@ def test_admin_assign_app_to_user(client, init_database):
     login_as(client, 'user_1', 'user@test.com', 'Regular User')
     response = client.get('/hello')
     assert b"Test App" in response.data
+
+def test_admin_edit_app(client, init_database):
+    """Test that an admin can edit an application's details."""
+    login_as(client, 'admin_1', 'admin@test.com', 'Admin User')
+    
+    # Find the Test App ID
+    with client.application.app_context():
+        app = Application.query.filter_by(name='Test App').first()
+        app_id = app.id
+        
+    response = client.post('/admin/apps/save', data={
+        'app_id': app_id,
+        'name': 'Updated App Name',
+        'description': 'Updated Description',
+        'icon_url': '#',
+        'launch_url': '#'
+    }, follow_redirects=True)
+    
+    assert response.status_code == 200
+    
+    # Verify in DB
+    with client.application.app_context():
+        updated_app = Application.query.get(app_id)
+        assert updated_app.name == 'Updated App Name'
+        assert updated_app.description == 'Updated Description'
