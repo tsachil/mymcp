@@ -11,6 +11,9 @@ A modern Python web application featuring secure Google OAuth authentication, a 
   - View all registered users.
   - Edit any user's details and permission levels.
   - Delete user accounts (with self-deletion protection).
+- **Application Management:**
+  - **Inventory:** Dedicated page for Administrators to Create, Edit, and Delete applications from the global catalog.
+  - **Entitlements:** Granular interface to assign or revoke application access for individual users.
 - **Modern UI:** Responsive design powered by **Bootstrap 5**.
 - **Automated Quality:** Comprehensive regression test suite using `pytest`.
 

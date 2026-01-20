@@ -8,8 +8,24 @@
     <a class="navbar-brand fw-bold ms-3" href="/hello">
       <i class="bi bi-grid-3x3-gap-fill me-2"></i>My App Store
     </a>
-    <div class="d-flex">
-        <a href="/admin/apps" class="btn btn-outline-light btn-sm">Back to List</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="/hello">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/users">Users</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active fw-bold" href="/admin/apps">Applications</a>
+        </li>
+      </ul>
+      <div class="d-flex me-3">
+        <a href="/logout" class="btn btn-light btn-sm text-primary fw-bold">Logout</a>
+      </div>
     </div>
   </div>
 </nav>
